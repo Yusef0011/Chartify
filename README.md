@@ -63,6 +63,15 @@ npm start
 
 Chartify uses browser LocalStorage to save chart data automatically.
 
+
+---
+
+---
+
+## 👨‍💻 Author
+
+**[P O L M A X](https://github.com/Yusef0011)**
+
 ## License
 
 MIT License
