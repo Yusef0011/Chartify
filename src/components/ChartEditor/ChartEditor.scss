@@ -1,0 +1,137 @@
+
+.chart-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  
+    .editor-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 15px;
+      border-bottom: 1px solid #252e3d;
+  
+      h3 {
+        font-size: 14px;
+      }
+  
+      button {
+        background: #315fc4;
+        color: white;
+        border: none;
+        padding: 9px 11px;
+        border-radius: 7px;
+        font-size: 10px;
+        font-weight: 600;
+      }
+    }
+  
+    label {
+      display: block;
+      font-size: 11px;
+      color: #98a5b8;
+      margin-bottom: 7px;
+    }
+  
+    input:not([type="color"]),
+    select {
+      width: 100%;
+      height: 38px;
+      padding: 0 11px;
+      background: #101722;
+      border: 1px solid #2b3546;
+      border-radius: 7px;
+      color: #e5eaf2;
+      outline: none;
+      font-size: 11px;
+      transition: border 0.2s;
+  
+      &:focus {
+        border-color: #5685ff;
+      }
+    }
+  
+    .color-settings {
+      background: #101722;
+      border: 1px solid #252e3d;
+      border-radius: 9px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+  
+      h3 {
+        font-size: 12px;
+        margin-bottom: 2px;
+      }
+    }
+  
+    .color-field {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+  
+      label {
+        margin: 0;
+      }
+  
+      input[type="color"] {
+        width: 35px;
+        height: 27px;
+        padding: 2px;
+        border: 1px solid #354157;
+        border-radius: 6px;
+        background: transparent;
+        cursor: pointer;
+      }
+    }
+  
+    .data-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+      max-height: 280px;
+      overflow-y: auto;
+      padding-right: 5px;
+  
+      h3 {
+        position: sticky;
+        top: 0;
+        background: #151b26;
+        padding: 8px 0;
+        font-size: 12px;
+        z-index: 1;
+      }
+  
+      &::-webkit-scrollbar {
+        width: 5px;
+      }
+  
+      &::-webkit-scrollbar-thumb {
+        background: #39465a;
+        border-radius: 10px;
+      }
+  
+      &::-webkit-scrollbar-track {
+        background: transparent;
+      }
+    }
+  
+    .data-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 75px 30px;
+      gap: 6px;
+      flex-shrink: 0;
+  
+      button {
+        background: #38232b;
+        color: #f0808d;
+        border: 1px solid #51303a;
+        border-radius: 7px;
+        font-size: 16px;
+      }
+    }
+  }
+  
