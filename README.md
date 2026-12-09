@@ -1,5 +1,15 @@
 # Chartify
 
+<p align="center">
+  <img src="assets/dashboard1.png" alt="Chartify Dashboard" width="100%">
+</p>
+
+⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜⁜
+
+<p align="center">
+  <img src="assets/dashboard2.png" alt="Chartify Dashboard" width="100%">
+</p>
+
 A modern and interactive chart visualization studio built with React, TypeScript, and Chart.js.
 
 ## Features
@@ -28,7 +38,7 @@ A modern and interactive chart visualization studio built with React, TypeScript
 Clone the repository:
 
 ```bash
-git clone YOUR_REPOSITORY_URL
+git clone https://github.com/Yusef0011/Chartify.git
 ```
 
 Navigate to the project directory:
