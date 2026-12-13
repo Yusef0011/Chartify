@@ -4,6 +4,8 @@
   <img src="assets/dashboard1.png" alt="Chartify Dashboard" width="100%">
 </p>
 
+<h3 align="center">Create. Analyze. Visualize.</h3>
+
 <p align="center">
   A modern chart visualization studio for creating, managing, and processing data-driven charts.
 </p>
@@ -12,11 +14,27 @@
   <img src="assets/dashboard2.png" alt="Chartify Dashboard" width="100%">
 </p>
 
+<p align="center">
+  <img src="https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black">
+  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white">
+  <img src="https://img.shields.io/badge/Chart.js-4-FF6384?style=for-the-badge&logo=chartdotjs&logoColor=white">
+  <img src="https://img.shields.io/badge/Node.js-Backend-339933?style=for-the-badge&logo=nodedotjs&logoColor=white">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express">
+  <img src="https://img.shields.io/badge/Prisma-ORM-2D3748?style=flat-square&logo=prisma">
+  <img src="https://img.shields.io/badge/SQLite-Database-003B57?style=flat-square&logo=sqlite">
+  <img src="https://img.shields.io/badge/License-MIT-yellow?style=flat-square">
+</p>
+
+---
+
 ## Overview
 
-Chartify is a chart visualization studio built with React, TypeScript, and Chart.js. It provides tools to create, customize, analyze, and manage chart projects through a modern dashboard.
+Chartify is a chart visualization studio built with React, TypeScript, and Chart.js.
 
-The project includes a dedicated backend API and a modular core engine designed to handle chart specifications and data processing.
+It provides tools to create, customize, analyze, and manage chart projects through a modern dashboard.
 
 ## Features
 
@@ -33,31 +51,38 @@ The project includes a dedicated backend API and a modular core engine designed 
 
 ## Architecture
 
-Chartify is organized into several main components:
-
-- **Frontend:** React and TypeScript dashboard.
-- **Core Engine:** Data parsing, analysis, validation, and chart generation.
-- **Chart Adapter:** Converts chart specifications into Chart.js configurations.
-- **Backend API:** Express-based API for chart processing and project management.
-- **Database:** SQLite with Prisma ORM.
+| Component | Description |
+|---|---|
+| Frontend | React and TypeScript dashboard |
+| Core Engine | Data parsing, analysis, validation, and chart generation |
+| Chart Adapter | Converts chart specifications into Chart.js configurations |
+| Backend API | Express-based API for chart processing and project management |
+| Database | SQLite with Prisma ORM |
 
 ## Tech Stack
 
 ### Frontend
-- React 19
-- TypeScript
-- Chart.js 4
-- React Chart.js 2
-- Zod
-- Sass
+
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=react,typescript,sass" alt="Frontend Technologies">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Chart.js-FF6384?style=flat-square&logo=chartdotjs&logoColor=white">
+  <img src="https://img.shields.io/badge/Zod-3E67B1?style=flat-square">
+  <img src="https://img.shields.io/badge/Create_React_App-09D3AC?style=flat-square&logo=createreactapp&logoColor=white">
+</p>
 
 ### Backend
-- Node.js
-- Express 5
-- TypeScript
-- Prisma ORM
-- SQLite
-- Better-SQLite3
+
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=nodejs,express,prisma,sqlite" alt="Backend Technologies">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/REST_API-005571?style=flat-square">
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white">
+</p>
 
 ## Project Structure
 
@@ -90,41 +115,49 @@ Chartify/
 └── README.md
 ```
 
-## Installation
+## Getting Started
 
-### 1. Clone the repository
+### Prerequisites
+
+- Node.js
+- npm
+- Git
+
+### Installation
+
+**1. Clone the repository**
 
 ```bash
 git clone https://github.com/Yusef0011/Chartify.git
 cd Chartify
 ```
 
-### 2. Install frontend dependencies
+**2. Install frontend dependencies**
 
 ```bash
 npm install
 ```
 
-### 3. Install backend dependencies
+**3. Install backend dependencies**
 
 ```bash
 cd backend
 npm install
 ```
 
-### 4. Configure the database
+**4. Configure the database**
 
 Configure the required environment variables and Prisma database settings according to the backend configuration.
 
 Generate the Prisma Client and apply the database migrations using the Prisma CLI.
 
-### 5. Start the backend
+**5. Start the backend**
 
 ```bash
 npm run dev
 ```
 
-### 6. Start the frontend
+**6. Start the frontend**
 
 Open another terminal in the project root:
 
@@ -132,17 +165,15 @@ Open another terminal in the project root:
 npm start
 ```
 
-The frontend development server will start using Create React App.
+## Production Build
 
-## Build
-
-Build the frontend:
+Frontend:
 
 ```bash
 npm run build
 ```
 
-Build the backend:
+Backend:
 
 ```bash
 cd backend
@@ -153,18 +184,36 @@ npm run build
 
 Chartify supports browser-based storage and backend project persistence.
 
-Projects can be exported and imported as JSON files, while chart visualizations can be exported as PNG images.
+- JSON project import and export.
+- Backend project storage.
+- PNG chart export.
+- Browser-based local storage.
 
 ## Contributing
 
 Contributions, suggestions, and bug reports are welcome.
 
-If you want to improve Chartify, feel free to fork the repository and submit a pull request.
+1. Fork the repository.
+2. Create a new branch.
+3. Make your changes.
+4. Submit a Pull Request.
 
 ## Author
 
-**[P O L M A X](https://github.com/Yusef0011)**
+<p align="center">
+  <a href="https://github.com/Yusef0011">
+    <img src="https://img.shields.io/badge/GitHub-P%20O%20L%20M%20A%20X-181717?style=for-the-badge&logo=github&logoColor=white">
+  </a>
+</p>
 
 ## License
 
 This project is licensed under the MIT License.
+
+---
+
+<p align="center">
+  <b>Chartify — Turn Data Into Visual Stories.</b>
+  <br>
+  Built by P O L M A X
+</p>
