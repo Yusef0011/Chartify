@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChartConfig } from "./types/chart";
 import ChartPreview from "./components/ChartPreview/ChartPreview";
 import ChartEditor from "./components/ChartEditor/ChartEditor";
+import { useProjects } from "./features/project-manager/use-projects";
 import "./styles/global.scss";
 
 const defaultData = [
@@ -26,22 +27,23 @@ const initialCharts: ChartConfig[] = [
 const isValidCharts = (value: unknown): value is ChartConfig[] => {
   if (!Array.isArray(value) || value.length === 0) return false;
 
-  return value.every((chart) =>
-    chart &&
-    typeof chart.id === "string" &&
-    typeof chart.title === "string" &&
-    ["line", "bar", "pie", "doughnut", "area"].includes(chart.type) &&
-    typeof chart.backgroundColor === "string" &&
-    typeof chart.borderColor === "string" &&
-    Array.isArray(chart.data) &&
-    chart.data.every(
-      (item: unknown) =>
-        item !== null &&
-        typeof item === "object" &&
-        typeof (item as { label?: unknown }).label === "string" &&
-        typeof (item as { value?: unknown }).value === "number" &&
-        Number.isFinite((item as { value: number }).value)
-    )
+  return value.every(
+    (chart) =>
+      chart &&
+      typeof chart.id === "string" &&
+      typeof chart.title === "string" &&
+      ["line", "bar", "pie", "doughnut", "area"].includes(chart.type) &&
+      typeof chart.backgroundColor === "string" &&
+      typeof chart.borderColor === "string" &&
+      Array.isArray(chart.data) &&
+      chart.data.every(
+        (item: unknown) =>
+          item !== null &&
+          typeof item === "object" &&
+          typeof (item as { label?: unknown }).label === "string" &&
+          typeof (item as { value?: unknown }).value === "number" &&
+          Number.isFinite((item as { value: number }).value)
+      )
   );
 };
 
@@ -56,17 +58,34 @@ function App() {
     }
   });
 
-  const [activeId, setActiveId] = useState(() => {
-    return localStorage.getItem("chartify-active") || "chart-1";
-  });
+  const [activeId, setActiveId] = useState(
+    () => localStorage.getItem("chartify-active") || "chart-1"
+  );
 
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+
+  const [selectedProjectId, setSelectedProjectId] = useState("");
+  const [projectStatus, setProjectStatus] = useState("");
+  const [savingProject, setSavingProject] = useState(false);
+
+  const {
+    projects,
+    loading: projectsLoading,
+    error: projectsError,
+    addProject,
+    editProject,
+    removeProject,
+  } = useProjects();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const activeChart =
     charts.find((chart) => chart.id === activeId) || charts[0];
+
+  const selectedProject = projects.find(
+    (project) => project.id === selectedProjectId
+  );
 
   useEffect(() => {
     localStorage.setItem("chartify-data", JSON.stringify(charts));
@@ -117,7 +136,7 @@ function App() {
       setActiveId(remaining[0]?.id || "");
     }
 
-    setSelectedIds((prev) => prev.filter((selectedId) => selectedId !== id));
+    setSelectedIds((prev) => prev.filter((item) => item !== id));
   };
 
   const toggleSelection = (id: string) => {
@@ -173,6 +192,103 @@ function App() {
         data: [...defaultData],
       }))
     );
+  };
+
+  const saveProject = async () => {
+    if (charts.length === 0) {
+      setProjectStatus("Create at least one chart before saving.");
+      return;
+    }
+
+    let projectName = selectedProject?.name;
+
+    if (!selectedProject) {
+      const enteredName = window.prompt("Enter a name for your project:");
+
+      if (!enteredName?.trim()) return;
+
+      projectName = enteredName.trim();
+    }
+
+    try {
+      setSavingProject(true);
+      setProjectStatus("");
+
+      const data = JSON.stringify(charts);
+
+      if (selectedProject) {
+        await editProject(selectedProject.id, {
+          name: projectName,
+          data,
+        });
+
+        setProjectStatus("Project updated successfully!");
+      } else {
+        const project = await addProject(projectName!, data);
+
+        setSelectedProjectId(project.id);
+        setProjectStatus("Project saved successfully!");
+      }
+    } catch {
+      setProjectStatus("Unable to save project. Check your API connection.");
+    } finally {
+      setSavingProject(false);
+    }
+  };
+
+  const loadProject = () => {
+    if (!selectedProject) {
+      setProjectStatus("Select a project first.");
+      return;
+    }
+
+    if (
+      !window.confirm(
+        `Load "${selectedProject.name}"? Current charts will be replaced.`
+      )
+    ) {
+      return;
+    }
+
+    try {
+      const parsed: unknown = JSON.parse(selectedProject.data);
+
+      if (!isValidCharts(parsed)) {
+        setProjectStatus("This project contains invalid chart data.");
+        return;
+      }
+
+      setCharts(parsed);
+      setActiveId(parsed[0].id);
+      setSelectedIds([]);
+      setSelectionMode(false);
+      setProjectStatus("Project loaded successfully!");
+    } catch {
+      setProjectStatus("Unable to read this project.");
+    }
+  };
+
+  const deleteProject = async () => {
+    if (!selectedProject) {
+      setProjectStatus("Select a project first.");
+      return;
+    }
+
+    if (
+      !window.confirm(
+        `Permanently delete project "${selectedProject.name}"?`
+      )
+    ) {
+      return;
+    }
+
+    try {
+      await removeProject(selectedProject.id);
+      setSelectedProjectId("");
+      setProjectStatus("Project deleted successfully!");
+    } catch {
+      setProjectStatus("Unable to delete project.");
+    }
   };
 
   const exportCharts = () => {
@@ -269,6 +385,72 @@ function App() {
               + Create Chart
             </button>
           </div>
+
+          <section className="project-manager-panel">
+            <div className="panel-heading">
+              <div>
+                <span className="panel-eyebrow">CLOUD WORKSPACE</span>
+                <h3>Project Manager</h3>
+              </div>
+            </div>
+
+            <div className="topbar-actions">
+              <select
+                value={selectedProjectId}
+                onChange={(event) => {
+                  setSelectedProjectId(event.target.value);
+                  setProjectStatus("");
+                }}
+                disabled={projectsLoading}
+              >
+                <option value="">
+                  {projectsLoading
+                    ? "Loading projects..."
+                    : "Select a project"}
+                </option>
+
+                {projects.map((project) => (
+                  <option key={project.id} value={project.id}>
+                    {project.name}
+                  </option>
+                ))}
+              </select>
+
+              <button
+                className="btn btn-primary"
+                onClick={saveProject}
+                disabled={savingProject || charts.length === 0}
+              >
+                {savingProject ? "Saving..." : "Save Project"}
+              </button>
+
+              <button
+                className="btn btn-secondary"
+                onClick={loadProject}
+                disabled={!selectedProject}
+              >
+                Load Project
+              </button>
+
+              <button
+                className="btn btn-danger"
+                onClick={deleteProject}
+                disabled={!selectedProject}
+              >
+                Delete Project
+              </button>
+            </div>
+
+            {projectStatus && (
+              <p className="selection-hint">{projectStatus}</p>
+            )}
+
+            {projectsError && (
+              <p className="selection-hint">
+                Could not connect to the project service.
+              </p>
+            )}
+          </section>
 
           <div className="stats-grid">
             <div className="stat-card">
