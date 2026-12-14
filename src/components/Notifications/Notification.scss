@@ -1,0 +1,383 @@
+
+.notification-container {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: min(380px, calc(100vw - 32px));
+    pointer-events: none;
+  }
+  
+  .notification {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 17px;
+    overflow: hidden;
+    border: 1px solid rgba(168, 85, 247, 0.3);
+    border-radius: 14px;
+    background: rgba(19, 15, 35, 0.94);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
+    pointer-events: auto;
+    animation: notification-enter 0.35s ease forwards;
+  }
+  
+  .notification-indicator {
+    width: 4px;
+    align-self: stretch;
+    min-height: 38px;
+    border-radius: 10px;
+    background: #A855F7;
+    box-shadow: 0 0 14px currentColor;
+  }
+  
+  .notification-content {
+    flex: 1;
+    min-width: 0;
+  
+    strong {
+      display: block;
+      color: #F5EFFF;
+      font-size: 14px;
+      margin-bottom: 5px;
+    }
+  
+    p {
+      margin: 0;
+      color: #A99BBF;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+  }
+  
+  .notification-close {
+    border: none;
+    background: transparent;
+    color: #9889AA;
+    font-size: 21px;
+    cursor: pointer;
+    transition: 0.2s;
+  
+    &:hover {
+      color: #FFFFFF;
+      transform: scale(1.15);
+    }
+  }
+  
+  .notification-success .notification-indicator {
+    background: #4ADE80;
+  }
+  
+  .notification-error .notification-indicator {
+    background: #F43F5E;
+  }
+  
+  .notification-warning .notification-indicator {
+    background: #FBBF24;
+  }
+  
+  .notification-info .notification-indicator {
+    background: #38BDF8;
+  }
+  
+  @keyframes notification-enter {
+    from {
+      opacity: 0;
+      transform: translateX(35px) scale(0.96);
+    }
+  
+    to {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+    }
+  }
+  
+  @media (max-width: 520px) {
+    .notification-container {
+      top: 12px;
+      right: 12px;
+      width: calc(100vw - 24px);
+    }
+  }
+  
+  @media (prefers-reduced-motion: reduce) {
+    .notification {
+      animation: none;
+    }
+  }
+
+  .confirmation-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(5, 4, 12, 0.72);
+    backdrop-filter: blur(9px);
+    animation: confirmation-fade 0.2s ease;
+  }
+  
+  .confirmation-dialog {
+    width: min(420px, 100%);
+    padding: 30px;
+    text-align: center;
+    border: 1px solid rgba(168, 85, 247, 0.35);
+    border-radius: 20px;
+    background: linear-gradient(145deg, #1B1430, #100D1D);
+    box-shadow:
+      0 25px 80px rgba(0, 0, 0, 0.5),
+      0 0 35px rgba(168, 85, 247, 0.12);
+    animation: confirmation-enter 0.3s ease;
+  
+    h2 {
+      margin: 16px 0 9px;
+      color: #F5EFFF;
+      font-size: 21px;
+    }
+  
+    p {
+      margin: 0;
+      color: #A99BBF;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+  }
+  
+  .confirmation-icon {
+    display: grid;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    margin: 0 auto;
+    border: 1px solid rgba(168, 85, 247, 0.4);
+    border-radius: 17px;
+    background: rgba(168, 85, 247, 0.13);
+    color: #C084FC;
+    font-size: 26px;
+    font-weight: 700;
+    box-shadow: 0 0 25px rgba(168, 85, 247, 0.15);
+  }
+  
+  .confirmation-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 26px;
+  
+    button {
+      flex: 1;
+      min-height: 43px;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s ease;
+  
+      &:hover {
+        transform: translateY(-2px);
+      }
+  
+      &:active {
+        transform: scale(0.97);
+      }
+    }
+  }
+  
+  .confirmation-cancel {
+    background: #28213A;
+    border-color: #403452 !important;
+    color: #D5C9E5;
+  
+    &:hover {
+      background: #352B49;
+    }
+  }
+  
+  .confirmation-danger {
+    background: linear-gradient(135deg, #E83F78, #A83272);
+    color: white;
+    box-shadow: 0 5px 18px rgba(232, 63, 120, 0.2);
+  
+    &:hover {
+      box-shadow: 0 8px 25px rgba(232, 63, 120, 0.35);
+    }
+  }
+  
+  .confirmation-accept {
+    background: linear-gradient(135deg, #A855F7, #7C3AED);
+    color: white;
+    box-shadow: 0 5px 18px rgba(168, 85, 247, 0.2);
+  }
+  
+  @keyframes confirmation-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  
+  @keyframes confirmation-enter {
+    from {
+      opacity: 0;
+      transform: translateY(15px) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+  
+  @media (prefers-reduced-motion: reduce) {
+    .confirmation-overlay,
+    .confirmation-dialog {
+      animation: none;
+    }
+  }
+    
+.notification-input {
+    display: block;
+    width: 100%;
+    height: 46px;
+    margin-top: 22px;
+    padding: 0 14px;
+    border: 1px solid rgba(168, 85, 247, 0.3);
+    border-radius: 11px;
+    outline: none;
+    background: rgba(10, 8, 22, 0.8);
+    color: #F5EFFF;
+    font-family: inherit;
+    font-size: 13px;
+    transition: 0.25s ease;
+  
+    &::placeholder {
+      color: #77698B;
+    }
+  
+    &:focus {
+      border-color: #A855F7;
+      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.12),
+                  0 0 18px rgba(168, 85, 247, 0.12);
+    }
+  }
+  
+  .confirmation-accept:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+  }
+  
+  .input-dialog {
+    .confirmation-icon {
+      color: #38BDF8;
+      border-color: rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.1);
+      box-shadow: 0 0 25px rgba(56, 189, 248, 0.12);
+    }
+  }
+  
+
+
+.notification-action {
+    flex-shrink: 0;
+    padding: 8px 13px;
+    border: 1px solid rgba(168, 85, 247, 0.45);
+    border-radius: 9px;
+  
+    background: linear-gradient(
+      135deg,
+      rgba(168, 85, 247, 0.2),
+      rgba(56, 189, 248, 0.12)
+    );
+  
+    color: #D8B4FE;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+  
+    cursor: pointer;
+    transition: all 0.25s ease;
+  
+    &:hover {
+      color: #FFFFFF;
+      border-color: #A855F7;
+      background: linear-gradient(
+        135deg,
+        rgba(168, 85, 247, 0.4),
+        rgba(56, 189, 248, 0.25)
+      );
+  
+      box-shadow:
+        0 0 12px rgba(168, 85, 247, 0.3),
+        0 0 22px rgba(56, 189, 248, 0.12);
+  
+      transform: translateY(-1px);
+    }
+  
+    &:active {
+      transform: scale(0.94);
+    }
+  }
+  
+  .notification-success .notification-action {
+    border-color: rgba(34, 211, 238, 0.4);
+    color: #67E8F9;
+  }
+  
+  .notification-success .notification-action:hover {
+    border-color: #22D3EE;
+    box-shadow: 0 0 15px rgba(34, 211, 238, 0.25);
+  }
+
+
+.notification {
+    position: relative;
+    overflow: hidden;
+    padding-bottom: 13px;
+  }
+  
+  .notification-progress {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    overflow: hidden;
+    background: rgba(168, 85, 247, 0.12);
+  }
+  
+  .notification-progress-bar {
+    width: 100%;
+    height: 100%;
+    transform-origin: left;
+    background: linear-gradient(
+      90deg,
+      #A855F7,
+      #38BDF8,
+      #22D3EE
+    );
+    box-shadow: 0 0 10px rgba(168, 85, 247, 0.7);
+    animation: undo-progress 5s linear forwards;
+  }
+  
+  @keyframes undo-progress {
+    from {
+      transform: scaleX(1);
+    }
+  
+    to {
+      transform: scaleX(0);
+    }
+  }
+  
+  @media (prefers-reduced-motion: reduce) {
+    .notification-progress-bar {
+      animation: none;
+    }
+  }
+  
+  

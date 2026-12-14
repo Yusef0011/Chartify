@@ -1,4 +1,7 @@
-
+import {
+  NotificationProvider,
+  useNotification,
+} from "./components/Notifications/NotificationContext";
 import { useEffect, useRef, useState } from "react";
 import { ChartConfig } from "./types/chart";
 import ChartPreview from "./components/ChartPreview/ChartPreview";
@@ -24,6 +27,62 @@ const initialCharts: ChartConfig[] = [
   },
 ];
 
+
+const chartTemplates: {
+  name: string;
+  description: string;
+  type: ChartConfig["type"];
+  data: { label: string; value: number }[];
+}[] = [
+  {
+    name: "Monthly Sales",
+    description: "Track monthly sales performance.",
+    type: "bar",
+    data: [
+      { label: "January", value: 1200 },
+      { label: "February", value: 1800 },
+      { label: "March", value: 1500 },
+      { label: "April", value: 2400 },
+      { label: "May", value: 2100 },
+    ],
+  },
+  {
+    name: "Finance Overview",
+    description: "Compare income and expenses.",
+    type: "doughnut",
+    data: [
+      { label: "Income", value: 8500 },
+      { label: "Expenses", value: 4200 },
+      { label: "Savings", value: 2800 },
+    ],
+  },
+  {
+    name: "Website Analytics",
+    description: "Monitor website traffic.",
+    type: "line",
+    data: [
+      { label: "Monday", value: 320 },
+      { label: "Tuesday", value: 450 },
+      { label: "Wednesday", value: 390 },
+      { label: "Thursday", value: 620 },
+      { label: "Friday", value: 750 },
+    ],
+  },
+  {
+    name: "Performance Report",
+    description: "Review monthly performance.",
+    type: "area",
+    data: [
+      { label: "January", value: 65 },
+      { label: "February", value: 78 },
+      { label: "March", value: 72 },
+      { label: "April", value: 91 },
+      { label: "May", value: 86 },
+    ],
+  },
+];
+
+
 const isValidCharts = (value: unknown): value is ChartConfig[] => {
   if (!Array.isArray(value) || value.length === 0) return false;
 
@@ -47,7 +106,9 @@ const isValidCharts = (value: unknown): value is ChartConfig[] => {
   );
 };
 
-function App() {
+function AppContent() {
+  const [undoTimer, setUndoTimer] = useState<ReturnType<typeof setTimeout> | null>(null);
+  const { notify, confirmAction, promptInput } = useNotification();
   const [charts, setCharts] = useState<ChartConfig[]>(() => {
     try {
       const saved = localStorage.getItem("chartify-data");
@@ -83,6 +144,30 @@ function App() {
   const activeChart =
     charts.find((chart) => chart.id === activeId) || charts[0];
 
+    const chartValues = activeChart?.data.map((item) => item.value) ?? [];
+
+const totalValue = chartValues.reduce((sum, value) => sum + value, 0);
+
+const averageValue =
+  chartValues.length > 0 ? totalValue / chartValues.length : 0;
+
+const highestValue =
+  chartValues.length > 0 ? Math.max(...chartValues) : 0;
+
+const lowestValue =
+  chartValues.length > 0 ? Math.min(...chartValues) : 0;
+
+const highestItem =
+  activeChart?.data.reduce(
+    (highest, item) => item.value > highest.value ? item : highest,
+    activeChart.data[0]
+  );
+  const lowestItem =
+  activeChart && activeChart.data.length > 0
+    ? activeChart.data.reduce((lowest, item) =>
+        item.value < lowest.value ? item : lowest
+      )
+    : undefined;
   const selectedProject = projects.find(
     (project) => project.id === selectedProjectId
   );
@@ -123,21 +208,95 @@ function App() {
     setSelectedIds([]);
   };
 
-  const deleteChart = (id: string) => {
-    if (!window.confirm("Are you sure you want to delete this chart?")) {
-      return;
-    }
 
-    const remaining = charts.filter((chart) => chart.id !== id);
-
-    setCharts(remaining);
-
-    if (activeId === id) {
-      setActiveId(remaining[0]?.id || "");
-    }
-
-    setSelectedIds((prev) => prev.filter((item) => item !== id));
+const createFromTemplate = (template: (typeof chartTemplates)[number]) => {
+  const newChart: ChartConfig = {
+    id: crypto.randomUUID(),
+    title: template.name,
+    type: template.type,
+    data: template.data.map((item) => ({ ...item })),
+    backgroundColor: "#5685FF",
+    borderColor: "#A855F7",
   };
+
+  setCharts((prev) => [...prev, newChart]);
+  setActiveId(newChart.id);
+  setSelectionMode(false);
+  setSelectedIds([]);
+};
+
+
+
+const deleteChart = async (id: string) => {
+  const confirmed = await confirmAction({
+    title: "Delete Chart?",
+    message: "You can restore this chart within 5 seconds.",
+    confirmText: "Delete Chart",
+    cancelText: "Keep Chart",
+    danger: true,
+  });
+
+  if (!confirmed) return;
+
+  const chartToDelete = charts.find((chart) => chart.id === id);
+  if (!chartToDelete) return;
+  if (undoTimer) {
+    clearTimeout(undoTimer);
+  }
+  
+
+
+  const timer = setTimeout(() => {
+    setUndoTimer(null);
+  }, 5000);
+  
+  setUndoTimer(timer);
+
+
+  const remaining = charts.filter((chart) => chart.id !== id);
+
+  setCharts(remaining);
+
+  if (activeId === id) {
+    setActiveId(remaining[0]?.id || "");
+  }
+
+  setSelectedIds((prev) => prev.filter((item) => item !== id));
+
+  notify(
+    "success",
+    "Chart Deleted",
+    `"${chartToDelete.title}" was deleted.`,
+    {
+      label: "UNDO",
+      onClick: () => undoDeleteChart(chartToDelete),
+    }
+  );
+};
+
+
+const undoDeleteChart = (chart: ChartConfig) => {
+  if (undoTimer) {
+    clearTimeout(undoTimer);
+  }
+
+  setCharts((prev) => {
+    if (prev.some((item) => item.id === chart.id)) {
+      return prev;
+    }
+
+    return [...prev, chart];
+  });
+
+  setActiveId(chart.id);
+  setUndoTimer(null);
+
+  notify(
+    "success",
+    "Chart Restored",
+    `"${chart.title}" was successfully restored.`
+  );
+};
 
   const toggleSelection = (id: string) => {
     setSelectedIds((prev) =>
@@ -147,53 +306,78 @@ function App() {
     );
   };
 
-  const deleteSelectedCharts = () => {
+  const deleteSelectedCharts = async () => {
     if (selectedIds.length === 0) return;
-
-    const confirmed = window.confirm(
-      `Are you sure you want to delete ${selectedIds.length} selected chart(s)?`
-    );
-
+  
+    const confirmed = await confirmAction({
+      title: "Delete Selected Charts?",
+      message: `You are about to delete ${selectedIds.length} charts. This action cannot be undone.`,
+      confirmText: "Delete All Selected",
+      cancelText: "Cancel",
+      danger: true,
+    });
+  
     if (!confirmed) return;
-
+  
     const remaining = charts.filter(
       (chart) => !selectedIds.includes(chart.id)
     );
-
+  
     setCharts(remaining);
-
+  
     if (selectedIds.includes(activeId)) {
       setActiveId(remaining[0]?.id || "");
     }
-
+  
     setSelectedIds([]);
     setSelectionMode(false);
+  
+    notify("success", "Charts Deleted", "Selected charts were removed successfully.");
   };
 
-  const resetCurrentChart = () => {
+  const resetCurrentChart = async () => {
     if (!activeChart) return;
-
-    if (!window.confirm("Reset the data of the current chart?")) return;
-
+  
+    const confirmed = await confirmAction({
+      title: "Reset Current Chart?",
+      message: "All data in the current chart will be replaced with default data.",
+      confirmText: "Reset Chart",
+      cancelText: "Cancel",
+      danger: true,
+    });
+  
+    if (!confirmed) return;
+  
     updateChart({
       ...activeChart,
       data: [...defaultData],
     });
+  
+    notify("success", "Chart Reset", "Current chart data has been restored.");
   };
 
-  const resetAllCharts = () => {
+  const resetAllCharts = async () => {
     if (charts.length === 0) return;
-
-    if (!window.confirm("Reset the data of all charts?")) return;
-
+  
+    const confirmed = await confirmAction({
+      title: "Reset All Charts?",
+      message: "All chart data across your workspace will be replaced with default data.",
+      confirmText: "Reset Everything",
+      cancelText: "Cancel",
+      danger: true,
+    });
+  
+    if (!confirmed) return;
+  
     setCharts((prev) =>
       prev.map((chart) => ({
         ...chart,
         data: [...defaultData],
       }))
     );
+  
+    notify("success", "Workspace Reset", "All chart data has been restored.");
   };
-
   const saveProject = async () => {
     if (charts.length === 0) {
       setProjectStatus("Create at least one chart before saving.");
@@ -202,13 +386,19 @@ function App() {
 
     let projectName = selectedProject?.name;
 
-    if (!selectedProject) {
-      const enteredName = window.prompt("Enter a name for your project:");
+if (!selectedProject) {
+  const enteredName = await promptInput({
+    title: "Create New Project",
+    message: "Choose a name for your Chartify project.",
+    placeholder: "My awesome project",
+    confirmText: "Create Project",
+    cancelText: "Cancel",
+  });
 
-      if (!enteredName?.trim()) return;
+  if (!enteredName) return;
 
-      projectName = enteredName.trim();
-    }
+  projectName = enteredName;
+}
 
     try {
       setSavingProject(true);
@@ -236,58 +426,67 @@ function App() {
     }
   };
 
-  const loadProject = () => {
+  const loadProject = async () => {
     if (!selectedProject) {
-      setProjectStatus("Select a project first.");
+      notify("warning", "No Project Selected", "Please select a project first.");
       return;
     }
-
-    if (
-      !window.confirm(
-        `Load "${selectedProject.name}"? Current charts will be replaced.`
-      )
-    ) {
-      return;
-    }
-
+  
+    const confirmed = await confirmAction({
+      title: "Load Project?",
+      message: `Loading "${selectedProject.name}" will replace your current charts.`,
+      confirmText: "Load Project",
+      cancelText: "Cancel",
+      danger: false,
+    });
+  
+    if (!confirmed) return;
+  
     try {
       const parsed: unknown = JSON.parse(selectedProject.data);
-
+  
       if (!isValidCharts(parsed)) {
-        setProjectStatus("This project contains invalid chart data.");
+        notify("error", "Invalid Project", "This project contains invalid chart data.");
         return;
       }
-
+  
       setCharts(parsed);
       setActiveId(parsed[0].id);
       setSelectedIds([]);
       setSelectionMode(false);
       setProjectStatus("Project loaded successfully!");
+  
+      notify("success", "Project Loaded", `"${selectedProject.name}" is now active.`);
     } catch {
       setProjectStatus("Unable to read this project.");
+      notify("error", "Load Failed", "Unable to read this project.");
     }
   };
 
   const deleteProject = async () => {
     if (!selectedProject) {
-      setProjectStatus("Select a project first.");
+      notify("warning", "No Project Selected", "Please select a project first.");
       return;
     }
-
-    if (
-      !window.confirm(
-        `Permanently delete project "${selectedProject.name}"?`
-      )
-    ) {
-      return;
-    }
-
+  
+    const confirmed = await confirmAction({
+      title: "Delete Project?",
+      message: `Are you sure you want to permanently delete "${selectedProject.name}"?`,
+      confirmText: "Delete Project",
+      cancelText: "Keep Project",
+      danger: true,
+    });
+  
+    if (!confirmed) return;
+  
     try {
       await removeProject(selectedProject.id);
       setSelectedProjectId("");
       setProjectStatus("Project deleted successfully!");
+      notify("success", "Project Deleted", "Your project was successfully removed.");
     } catch {
       setProjectStatus("Unable to delete project.");
+      notify("error", "Delete Failed", "Unable to delete this project.");
     }
   };
 
@@ -307,41 +506,64 @@ function App() {
     URL.revokeObjectURL(url);
   };
 
-  const importCharts = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
+  
+const importCharts = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const file = event.target.files?.[0];
+  if (!file) return;
 
-    const reader = new FileReader();
+  const reader = new FileReader();
 
-    reader.onload = () => {
-      try {
-        const parsed: unknown = JSON.parse(reader.result as string);
+  reader.onload = () => {
+    try {
+      const parsed: unknown = JSON.parse(reader.result as string);
 
-        if (!isValidCharts(parsed)) {
-          alert("Invalid Chartify JSON file!");
-          return;
-        }
-
-        const imported = parsed.map((chart) => ({
-          ...chart,
-          id: crypto.randomUUID(),
-        }));
-
-        setCharts(imported);
-        setActiveId(imported[0].id);
-        setSelectedIds([]);
-        setSelectionMode(false);
-
-        alert("Charts imported successfully!");
-      } catch {
-        alert("Unable to read JSON file!");
-      } finally {
-        event.target.value = "";
+      if (!isValidCharts(parsed)) {
+        notify(
+          "error",
+          "Invalid JSON File",
+          "The selected file is not a valid Chartify JSON file."
+        );
+        return;
       }
-    };
 
-    reader.readAsText(file);
+      if (parsed.length === 0) {
+        notify(
+          "warning",
+          "Empty File",
+          "This JSON file doesn't contain any charts."
+        );
+        return;
+      }
+
+      const imported = parsed.map((chart) => ({
+        ...chart,
+        id: crypto.randomUUID(),
+      }));
+
+      setCharts(imported);
+      setActiveId(imported[0].id);
+      setSelectedIds([]);
+      setSelectionMode(false);
+
+      notify(
+        "success",
+        "Charts Imported",
+        `${imported.length} charts imported successfully.`
+      );
+    } catch {
+      notify(
+        "error",
+        "Import Failed",
+        "Unable to read the selected JSON file."
+      );
+    } finally {
+      event.target.value = "";
+    }
   };
+
+  reader.readAsText(file);
+};
+
 
   return (
     <div className="app-layout">
@@ -476,6 +698,9 @@ function App() {
             </div>
           </div>
 
+
+
+
           <div className="chart-management">
             <div className="chart-management-actions">
               <button
@@ -597,6 +822,81 @@ function App() {
               </button>
             </div>
           )}
+
+
+
+<section className="quick-insights">
+  <div className="insights-heading">
+    <div>
+      <span className="insights-eyebrow">ANALYTICS OVERVIEW</span>
+      <h2>Quick Insights</h2>
+      <p>A quick look at your current chart data.</p>
+    </div>
+
+    <span className="insights-live">LIVE DATA</span>
+  </div>
+
+  <div className="insights-grid">
+    <div className="insight-card insight-total">
+      <span className="insight-label">Total Value</span>
+      <strong>{totalValue.toLocaleString()}</strong>
+      <small>Sum of all data values</small>
+    </div>
+
+    <div className="insight-card insight-average">
+      <span className="insight-label">Average</span>
+      <strong>{averageValue.toFixed(2)}</strong>
+      <small>Average data value</small>
+    </div>
+
+    <div className="insight-card insight-highest">
+      <span className="insight-label">Highest Value</span>
+      <strong>{highestItem ? highestValue.toLocaleString() : "-"}</strong>
+      <small>{highestItem?.label || "No data available"}</small>
+    </div>
+
+    <div className="insight-card insight-lowest">
+      <span className="insight-label">Lowest Value</span>
+      <strong>{lowestItem ? lowestValue.toLocaleString() : "-"}</strong>
+      <small>{lowestItem?.label || "No data available"}</small>
+    </div>
+  </div>
+</section>
+          
+<section className="template-gallery">
+  <div className="template-heading">
+    <div>
+      <span className="template-eyebrow">START FASTER</span>
+      <h2>Chart Templates</h2>
+      <p>Choose a template and create a chart instantly.</p>
+    </div>
+  </div>
+
+  <div className="template-grid">
+    {chartTemplates.map((template, index) => (
+      <div className="template-card" key={template.name}>
+        <div className={`template-icon template-icon-${index}`}>
+          {["▥", "◉", "⌁", "◈"][index]}
+        </div>
+
+        <div className="template-card-content">
+          <h3>{template.name}</h3>
+          <p>{template.description}</p>
+          <span>{template.type.toUpperCase()} CHART</span>
+        </div>
+
+        <button
+          className="template-create-button"
+          onClick={() => createFromTemplate(template)}
+        >
+          Use Template <span>→</span>
+        </button>
+      </div>
+    ))}
+  </div>
+</section>
+
+
         </section>
 
         <footer className="footer">
@@ -605,6 +905,14 @@ function App() {
         </footer>
       </main>
     </div>
+  );
+}
+
+function App() {
+  return (
+    <NotificationProvider>
+      <AppContent />
+    </NotificationProvider>
   );
 }
 
